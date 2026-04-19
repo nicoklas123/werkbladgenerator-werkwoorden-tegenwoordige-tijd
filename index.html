@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NicoKlas | Werkwoorden Generator 2.3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Verdana&display=swap');
+
+        :root {
+            --gevel-licht-greige: #e5e2db;
+            --gevel-donker-greige: #d1cdc3;
+        }
+
+        body {
+            font-family: 'Verdana', sans-serif;
+            background-color: var(--gevel-licht-greige);
+            color: #000;
+        }
+
+        .strak-input {
+            background-color: #fff;
+            border: 1px solid #000;
+            border-radius: 0;
+            padding: 8px;
+            width: 100%;
+            font-family: 'Verdana', sans-serif;
+        }
+
+        .oefening-container {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .schrijflijn {
+            flex-grow: 1;
+            border-bottom: 1px solid #000;
+            height: 1.2em;
+        }
+
+        input[type="range"] {
+            accent-color: #000;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background-color: #fff !important; padding: 0 !important; }
+            .a4-page { 
+                box-shadow: none !important; 
+                margin: 0 !important; 
+                padding: 1.5cm !important; 
+                width: 100% !important;
+                min-height: auto !important;
+            }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            
+            <aside class="no-print bg-[#d1cdc3] border border-black p-6 h-fit sticky top-8">
+                <h2 class="text-[10px] font-bold uppercase tracking-widest text-black/50 mb-6">INSTELLINGEN</h2>
+
+                <div class="mb-6">
+                    <label class="text-xs font-bold uppercase text-black mb-2 block">Aantal</label>
+                    <input type="number" id="aantalInput" class="strak-input mb-4" value="12" min="1" max="80">
+                </div>
+
+                <div class="mb-6">
+                    <label class="text-xs font-bold uppercase text-black mb-2 block">Kolommen</label>
+                    <select id="kolomSelect" class="strak-input text-[11px] font-bold uppercase">
+                        <option value="1">1 Kolom</option>
+                        <option value="2" selected>2 Kolommen</option>
+                    </select>
+                </div>
+
+                <div class="mb-6">
+                    <label class="text-xs font-bold uppercase text-black mb-2 block">Vormen</label>
+                    <div class="space-y-2 text-[11px] font-bold uppercase">
+                        <label class="flex items-center gap-2"><input type="checkbox" value="ik" checked class="accent-black"> ik</label>
+                        <label class="flex items-center gap-2"><input type="checkbox" value="jij" checked class="accent-black"> jij</label>
+                        <label class="flex items-center gap-2"><input type="checkbox" value="hij" checked class="accent-black"> hij/zij</label>
+                        <label class="flex items-center gap-2"><input type="checkbox" value="wij" class="accent-black"> wij</label>
+                        <label class="flex items-center gap-2"><input type="checkbox" value="jullie" class="accent-black"> jullie</label>
+                        <label class="flex items-center gap-2"><input type="checkbox" value="zij_mv" class="accent-black"> zij (mv)</label>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="text-xs font-bold uppercase text-black mb-2 block">Lettergrootte: <span id="val-font">16</span>px</label>
+                    <input type="range" id="fontSlider" min="12" max="24" value="16" class="w-full">
+                </div>
+
+                <div class="mb-6">
+                    <label class="text-xs font-bold uppercase text-black mb-2 block">Regelafstand: <span id="val-space">30</span>px</label>
+                    <input type="range" id="spaceSlider" min="10" max="60" value="30" class="w-full">
+                </div>
+
+                <div class="space-y-4 pt-4">
+                    <button id="btnGenereer" class="w-full bg-black text-white text-xs font-bold uppercase tracking-widest py-4 hover:bg-gray-800 transition-colors">GENEREER</button>
+                    <button onclick="window.print()" class="w-full bg-white border border-black text-black text-xs font-bold uppercase tracking-widest py-4 hover:bg-gray-100 transition-colors">PRINT</button>
+                </div>
+            </aside>
+
+            <main class="md:col-span-3">
+                <div id="werkblad" class="a4-page bg-white shadow-lg p-12 min-h-[29.7cm] flex flex-col">
+                    
+                    <div class="flex justify-between items-end border-b-2 border-black pb-4 mb-8">
+                        <div>
+                            <h1 class="text-3xl font-black uppercase tracking-tighter inline-block">WERKWOORDEN</h1>
+                            <span class="bg-black text-white text-[10px] px-2 py-1 ml-2 align-middle font-bold">TEGENWOORDIGE TIJD</span>
+                        </div>
+                        <div class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                            Naam: ............................................................
+                        </div>
+                    </div>
+
+                    <div id="oefeningenGrid" class="grid grid-cols-2 gap-x-12">
+                        </div>
+
+                    <footer class="mt-auto pt-12 text-right">
+                        <div class="text-[9px] text-gray-300 font-bold uppercase tracking-widest">
+                            CC BY-NC-SA 4.0 NicoKlas
+                        </div>
+                    </footer>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const WERKWOORDEN = [
+            "lopen", "eten", "slapen", "lezen", "geven", "zien", "doen", "komen", "gaan",
+            "vinden", "houden", "helpen", "nemen", "brengen", "denken", "vallen",
+            "rijden", "schrijven", "werken", "spelen", "leren", "kijken", "luisteren",
+            "maken", "zoeken", "kopen", "horen", "voelen", "zeggen", "wachten",
+            "wassen", "poetsen", "koken", "drinken", "kleuren", "vragen", "antwoorden", 
+            "bellen", "lachen", "huilen", "vertellen", "zwemmen", "fietsen", "dansen", 
+            "rennen", "klimmen", "wandelen", "rekenen", "tekenen", "begrijpen", 
+            "onthouden", "proberen", "plakken", "kiezen", "winnen", "verliezen", 
+            "stoppen", "vangen", "sturen"
+        ];
+
+        function genereer() {
+            const grid = document.getElementById('oefeningenGrid');
+            const aantal = document.getElementById('aantalInput').value;
+            const kolommen = document.getElementById('kolomSelect').value;
+            const fSize = document.getElementById('fontSlider').value;
+            const sSize = document.getElementById('spaceSlider').value;
+            const checkedVormen = Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+            
+            if (checkedVormen.length === 0) {
+                alert("Selecteer minstens één vorm.");
+                return;
+            }
+
+            grid.className = `grid gap-x-12 ${kolommen == '1' ? 'grid-cols-1' : 'grid-cols-2'}`;
+
+            let html = '';
+            for (let i = 0; i < aantal; i++) {
+                const ww = WERKWOORDEN[Math.floor(Math.random() * WERKWOORDEN.length)];
+                const vorm = checkedVormen[Math.floor(Math.random() * checkedVormen.length)];
+                const pronomen = {ik:'ik', jij:'jij', hij:'hij/zij', wij:'wij', jullie:'jullie', zij_mv:'zij (mv)'}[vorm];
+
+                html += `
+                    <div class="oefening-container" style="margin-bottom: ${sSize}px; font-size: ${fSize}px;">
+                        <span class="whitespace-nowrap"><span class="font-bold">${pronomen}</span> (${ww})</span>
+                        <div class="schrijflijn"></div>
+                    </div>
+                `;
+            }
+            grid.innerHTML = html;
+        }
+
+        function updateLabels() {
+            document.getElementById('val-font').innerText = document.getElementById('fontSlider').value;
+            document.getElementById('val-space').innerText = document.getElementById('spaceSlider').value;
+        }
+
+        function liveStyleUpdate() {
+            updateLabels();
+            const fSize = document.getElementById('fontSlider').value;
+            const sSize = document.getElementById('spaceSlider').value;
+            document.querySelectorAll('.oefening-container').forEach(el => {
+                el.style.marginBottom = sSize + 'px';
+                el.style.fontSize = fSize + 'px';
+            });
+        }
+
+        document.getElementById('btnGenereer').addEventListener('click', genereer);
+        document.getElementById('kolomSelect').addEventListener('change', genereer);
+        document.getElementById('fontSlider').addEventListener('input', liveStyleUpdate);
+        document.getElementById('spaceSlider').addEventListener('input', liveStyleUpdate);
+
+        genereer();
+    </script>
+</body>
+</html>
